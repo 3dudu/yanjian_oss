@@ -1,0 +1,20 @@
+/* 打印机、我的等页面共用的分组列表 */
+button.btn.wide { width: 100%; margin-top: 20px; }
+button.btn.small { flex: none; width: auto; padding: 7px 14px; border-radius: 18px; font-size: 15px; }
+.accent { color: var(--accent); }
+.hint { color: var(--dim); }
+.page { padding: 4px 16px calc(24px + env(safe-area-inset-bottom)); }
+.group-title { margin: 20px 4px 8px; font-size: 18px; font-weight: 600; }
+.group { overflow: hidden; border-radius: 16px; background: var(--card); }
+.group.gap { margin-top: 12px; }
+.group.top { margin-top: 12px; }
+.group-foot { padding: 8px 4px 0; color: var(--dim); font-size: 13px; }
+.item { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 16px; }
+.item + .item { border-top: 1px solid var(--line); }
+.item-main { flex: 1; min-width: 0; word-break: break-word; }
+.item-note { margin-top: 2px; color: var(--dim); font-size: 13px; }
+.item-value { flex: none; color: var(--dim); font-size: 15px; font-variant-numeric: tabular-nums; }
+.item-input { width: 80px; height: 36px; padding: 0 10px; border-radius: 10px; background: var(--fill); font-variant-numeric: tabular-nums; text-align: right; }
+.item-input.long { flex: 2; width: auto; text-align: left; }
+.item-unit { margin-left: -4px; color: var(--dim); font-size: 14px; }
+.arrow { flex: none; width: 8px; height: 8px; border-top: 1.5px solid var(--dim); border-right: 1.5px solid var(--dim); transform: rotate(45deg); }

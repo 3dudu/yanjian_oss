@@ -1,0 +1,16 @@
+{
+  "compilerOptions": {
+    "target": "ES2017", "module": "ESNext", "moduleResolution": "Bundler", "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "strict": true, "noEmit": true, "skipLibCheck": true, "resolveJsonModule": true, "allowImportingTsExtensions": true,
+    "jsx": "react-jsx", "jsxImportSource": "preact", "types": ["node"],
+    "baseUrl": ".",
+    "paths": {
+      "sculta": ["./millimake/engine/sculta/lib/index.d.ts"],
+      "@millimake/protocol": ["./millimake/protocol/messages.ts"],
+      "@web3d/*": ["./millimake/web3d/src/*"],
+      "@wx/*": ["./millimake/apps/wechat/src/*"],
+      "@protocol-data/*": ["./millimake/protocol/*"]
+    }
+  },
+  "include": ["src", "test", "e2e"]
+}

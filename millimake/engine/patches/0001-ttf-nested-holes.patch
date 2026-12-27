@@ -1,0 +1,28 @@
+diff --git a/crates/sculta-core/src/ttf.rs b/crates/sculta-core/src/ttf.rs
+index f45c2ec..eecb86b 100644
+--- a/crates/sculta-core/src/ttf.rs
++++ b/crates/sculta-core/src/ttf.rs
+@@ -460,19 +460,19 @@ pub fn make_text_3d_ttf(
+                     if poly_area_2d(&norm) < 0.0 {
+                         norm.reverse();
+                     }
+-                    outers.push((ci, norm));
++                    outers.push((depth_inside, norm));
+                 } else {
+                     if poly_area_2d(&norm) > 0.0 {
+                         norm.reverse();
+                     }
+-                    holes.push((ci, norm));
++                    holes.push((depth_inside, norm));
+                 }
+             }
+ 
+-            for (_, outer) in outers {
++            for (depth, outer) in outers {
+                 let my_holes: Vec<Vec<(f64, f64)>> = holes
+                     .iter()
+-                    .filter(|(_, h)| pt_in_poly_2d(h[0], &outer))
++                    .filter(|(d, h)| *d == depth + 1 && pt_in_poly_2d(h[0], &outer))
+                     .map(|(_, h)| h.clone())
+                     .collect();
+                 let glyph_mesh = make_extrude_2d_with_holes(&outer, &my_holes, -hz, hz, op_id)?;

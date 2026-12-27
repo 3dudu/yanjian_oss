@@ -1,0 +1,18 @@
+<template name="tiles">
+  <block wx:for="{{groups}}" wx:key="id" wx:for-item="g">
+    <view class="group">{{g.name}}</view>
+    <view class="tiles">
+      <view wx:for="{{g.ops}}" wx:key="id" class="tile {{item.two && single ? 'off' : ''}}" hover-class="press" data-id="{{item.id}}" bindtap="tapOp"><image class="tile-icon" src="/work/ops/{{item.id}}.png" lazy-load /><view class="tile-name">{{item.name}}</view></view>
+    </view>
+  </block>
+</template>
+<template name="row">
+  <view class="param">
+    <view class="line">
+      <text class="grow">{{item.label}}</text>
+      <input class="number" type="{{item.keyboard}}" value="{{item.text}}" disabled="{{off}}" cursor-spacing="60" confirm-type="done" data-list="{{list}}" data-i="{{i}}" bindblur="typed" aria-label="{{item.label}}" />
+      <text class="unit">{{item.unit}}</text>
+    </view>
+    <slider class="slider" min="0" max="{{item.steps}}" step="1" value="{{item.at}}" disabled="{{off}}" block-size="24" block-color="#ffffff" activeColor="{{accent}}" backgroundColor="{{track}}" data-list="{{list}}" data-i="{{i}}" bindchanging="drag" bindchange="drop" aria-label="{{item.label}}" />
+  </view>
+</template>

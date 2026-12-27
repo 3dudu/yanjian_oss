@@ -1,0 +1,36 @@
+<view class="page">
+  <block wx:if="{{home}}">
+    <input class="search" placeholder="{{t.search}}" placeholder-class="hint" confirm-type="search" bindinput="type" aria-label="{{t.search}}" />
+    <block wx:if="{{query}}">
+      <view wx:if="{{none}}" class="nothing">{{t.none}}</view>
+      <view wx:else class="group"><view wx:for="{{found}}" wx:key="id" class="item" hover-class="press" data-id="{{item.id}}" bindtap="go" aria-role="link"><view class="item-main">{{item.title}}<view class="item-note">{{item.note}}</view></view><view class="arrow" /></view></view>
+    </block>
+    <block wx:else>
+      <block wx:for="{{cards}}" wx:key="k" wx:for-item="card">
+        <view class="group-title">{{card.name}}</view>
+        <view class="group"><view wx:for="{{card.rows}}" wx:key="id" class="item" hover-class="press" data-id="{{item.id}}" bindtap="go" aria-role="link"><view class="item-main">{{item.title}}</view><view class="arrow" /></view></view>
+        <block wx:if="{{card.k === 'start'}}" wx:for="{{groups}}" wx:key="name" wx:for-item="g">
+          <view class="group-title small">{{g.name}}</view>
+          <view class="group tiles"><view wx:for="{{g.ops}}" wx:key="id" class="tile" hover-class="press" data-id="{{item.id}}" bindtap="go" aria-role="link"><image class="tile-icon" src="/help/img/{{item.img}}.png" mode="aspectFit" lazy-load /><view>{{item.title}}</view></view></view>
+        </block>
+      </block>
+    </block>
+  </block>
+  <block wx:else>
+    <view class="h1">{{title}}</view>
+    <block wx:for="{{blocks}}" wx:key="index">
+      <image wx:if="{{item.t === 'img'}}" class="hero" src="/help/img/{{item.img}}.png" mode="aspectFit" />
+      <block wx:elif="{{item.t === 'text'}}">
+        <rich-text nodes="{{item.h}}" user-select />
+        <view wx:if="{{item.links}}" class="links"><view wx:for="{{item.links}}" wx:key="id" wx:for-item="l" class="link" hover-class="press" data-id="{{l.id}}" bindtap="go" aria-role="link">{{l.title}}</view></view>
+      </block>
+      <scroll-view wx:elif="{{item.t === 'code'}}" scroll-x class="code card"><rich-text class="code-text" nodes="{{item.h}}" user-select /></scroll-view>
+      <view wx:elif="{{item.t === 'fold'}}" class="group gap"><view class="item" hover-class="press" data-i="{{index}}" bindtap="fold" aria-role="button" aria-expanded="{{!!item.open}}"><view class="item-main">{{item.title}}</view><view class="arrow {{item.open ? 'down' : ''}}" /></view><rich-text wx:if="{{item.open}}" class="code-text wrap" nodes="{{item.h}}" user-select /></view>
+      <view wx:else class="figure">
+        <image wx:if="{{item.img}}" class="shot" src="/help/img/{{item.img}}.png" mode="aspectFit" lazy-load />
+        <view class="caption"><view class="item-main">{{item.name}}</view><button class="btn main small" hover-class="press" data-i="{{index}}" bindtap="tryIt">{{t.try}}</button></view>
+        <scroll-view scroll-x class="code"><rich-text class="code-text" nodes="{{item.h}}" user-select /></scroll-view>
+      </view>
+    </block>
+  </block>
+</view>

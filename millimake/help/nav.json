@@ -1,0 +1,5 @@
+{
+  "start": ["start-first", "start-size", "start-holes", "start-print"],
+  "language": ["language", "lang-sketch", "lang-loop", "lang-macro", "lang-parts", "lang-hardware", "lang-more"],
+  "reference": ["reference"]
+}

@@ -1,0 +1,8 @@
+node_modules
+dist
+.cache
+*.zip
+.superpowers
+test-results
+test-results
+playwright-report

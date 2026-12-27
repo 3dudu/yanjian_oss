@@ -1,0 +1,63 @@
+<view wx:if="{{page}}" class="full" style="padding-top: {{status}}px">
+  <view class="nav" style="height: {{nav}}px">
+    <view class="nav-back" hover-class="press" bindtap="closePage" aria-role="button" aria-label="{{t.back}}"><view class="icon i-back" /></view>
+    <view class="nav-title" style="margin: 0 {{side}}px"><view class="nav-name">{{pageTitle}}</view><view class="nav-sub">{{name}}</view></view>
+  </view>
+
+  <block wx:if="{{page === 'drawings'}}">
+    <scroll-view scroll-x class="chip-line"><view class="chip-row"><view wx:for="{{kinds}}" wx:key="id" class="chip {{item.id === kind ? 'on' : ''}}" hover-class="press" data-id="{{item.id}}" bindtap="pickKind">{{item.name}}</view></view></scroll-view>
+    <scroll-view wx:if="{{kind !== 'blueprint'}}" scroll-x class="chip-line"><view class="chip-row"><view wx:for="{{drawingViews}}" wx:key="id" class="chip {{item.id === drawingView ? 'on' : ''}}" hover-class="press" data-id="{{item.id}}" bindtap="pickDrawingView">{{item.name}}</view></view></scroll-view>
+    <movable-area class="paper" scale-area>
+      <movable-view wx:if="{{picture}}" class="paper-move" direction="all" scale scale-min="1" scale-max="8" out-of-bounds="{{false}}"><image class="paper-image" mode="aspectFit" src="{{picture}}" /></movable-view>
+      <view wx:elif="{{drawingError}}" class="paper-note bad">{{drawingError}}</view>
+      <view wx:else class="paper-note"><view class="spin dark" /></view>
+    </movable-area>
+    <canvas wx:if="{{kind === 'blueprint'}}" id="paper" type="2d" class="paper-canvas" />
+    <view class="foot">
+      <button wx:if="{{kind === 'blueprint'}}" class="btn second" hover-class="press" disabled="{{!picture}}" bindtap="sendSvg">{{t.svg}}</button>
+      <button class="btn main" hover-class="press" disabled="{{!picture}}" bindtap="savePicture">{{t.png}}</button>
+    </view>
+  </block>
+
+  <scroll-view wx:elif="{{page === 'inspect'}}" scroll-y class="list">
+    <view wx:if="{{!report}}" class="waiting"><view class="spin" /></view>
+    <view wx:else class="list-inner">
+      <view class="group">{{t.quality}}</view>
+      <view class="cells">
+        <view wx:if="{{report.clean}}" class="cell"><view class="icon i-inspect good-icon" /><text class="grow">{{t.clean}}</text></view>
+        <view wx:for="{{report.findings}}" wx:key="index" class="cell"><view class="icon {{item.ok ? 'i-inspect good-icon' : 'i-warn bad'}}" /><text class="grow">{{item.text}}</text></view>
+      </view>
+      <block wx:if="{{report.touching}}">
+        <view class="group">{{t.contacts}}</view>
+        <view class="cells"><view wx:for="{{report.contacts}}" wx:key="index" class="cell"><text class="grow">{{item.k}}</text><text class="dim">{{item.v}}</text></view></view>
+      </block>
+      <block wx:for="{{report.parts}}" wx:key="name" wx:for-item="p">
+        <view class="group">{{p.name}}</view>
+        <view class="cells"><view wx:for="{{p.rows}}" wx:key="index" class="cell {{item.wide ? 'wide' : ''}}"><text class="grow">{{item.k}}</text><text class="dim">{{item.v}}</text></view></view>
+      </block>
+    </view>
+  </scroll-view>
+
+  <scroll-view wx:else scroll-y class="list">
+    <view class="list-inner">
+      <view class="segment"><view class="seg {{historyTab === 'ops' ? 'on' : ''}}" data-id="ops" bindtap="pickHistoryTab">{{t.tabOps}}</view><view class="seg {{historyTab === 'versions' ? 'on' : ''}}" data-id="versions" bindtap="pickHistoryTab">{{t.tabVersions}}</view></view>
+      <button class="btn second save-version" hover-class="press" data-id="" bindtap="saveVersion">{{currentMarked ? t.rename : t.saveVersion}}</button>
+      <view wx:if="{{historyTab === 'ops'}}" class="cells">
+        <view wx:for="{{steps}}" wx:key="id" class="cell">
+          <view class="grow" hover-class="press" data-id="{{item.id}}" data-seq="{{item.seq}}" bindtap="checkout"><view>{{item.text}}</view><view class="dim">{{item.detail}}</view></view>
+          <view wx:if="{{item.current}}" class="icon i-check accent" />
+          <view class="cell-tap" hover-class="press" data-id="{{item.id}}" bindtap="saveVersion" aria-role="button" aria-label="{{t.saveVersion}}"><view class="icon {{item.marked ? 'i-starred accent' : 'i-star dim'}}" /></view>
+        </view>
+      </view>
+      <view wx:elif="{{noVersions}}" class="dim empty">{{t.noVersions}}</view>
+      <view wx:else class="cells">
+        <view wx:for="{{versions}}" wx:key="id" class="cell">
+          <view class="grow" hover-class="press" data-id="{{item.id}}" data-seq="{{item.seq}}" bindtap="checkout"><view>{{item.text}}</view><view class="dim">{{item.detail}}</view></view>
+          <view wx:if="{{item.current}}" class="icon i-check accent" />
+          <view class="cell-tap" hover-class="press" data-id="{{item.id}}" bindtap="saveVersion" aria-role="button" aria-label="{{t.rename}}"><view class="icon i-edit dim" /></view>
+          <view class="cell-tap" hover-class="press" data-id="{{item.id}}" bindtap="removeVersion" aria-role="button" aria-label="{{t.remove}}"><view class="icon i-trash dim" /></view>
+        </view>
+      </view>
+    </view>
+  </scroll-view>
+</view>

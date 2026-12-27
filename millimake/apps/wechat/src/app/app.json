@@ -1,0 +1,84 @@
+{
+  "pages": [
+    "home/index",
+    "printer/index",
+    "me/index",
+    "printeredit/index",
+    "calibrate/index",
+    "trash/index",
+    "licenses/index"
+  ],
+  "subPackages": [
+    {
+      "root": "work",
+      "pages": [
+        "index"
+      ]
+    },
+    {
+      "root": "engine",
+      "pages": [
+        "page"
+      ]
+    },
+    {
+      "root": "font",
+      "pages": [
+        "page"
+      ]
+    },
+    {
+      "root": "help",
+      "pages": [
+        "index"
+      ]
+    }
+  ],
+  "preloadRule": {
+    "home/index": {
+      "network": "all",
+      "packages": [
+        "work",
+        "engine"
+      ]
+    }
+  },
+  "workers": "workers",
+  "darkmode": true,
+  "themeLocation": "theme.json",
+  "window": {
+    "navigationBarTitleText": "言件",
+    "navigationBarBackgroundColor": "@bar",
+    "navigationBarTextStyle": "@barText",
+    "backgroundColor": "@page",
+    "backgroundTextStyle": "@barText2"
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json",
+  "tabBar": {
+    "color": "@tabText",
+    "selectedColor": "@tabOn",
+    "backgroundColor": "@tab",
+    "borderStyle": "@tabLine",
+    "list": [
+      {
+        "pagePath": "home/index",
+        "text": "项目",
+        "iconPath": "tab/home.png",
+        "selectedIconPath": "@homeOn"
+      },
+      {
+        "pagePath": "printer/index",
+        "text": "打印机",
+        "iconPath": "tab/printer.png",
+        "selectedIconPath": "@printerOn"
+      },
+      {
+        "pagePath": "me/index",
+        "text": "我的",
+        "iconPath": "tab/me.png",
+        "selectedIconPath": "@meOn"
+      }
+    ]
+  }
+}

@@ -1,0 +1,1 @@
+<view class="page"><view class="group top"><view wx:for="{{all}}" wx:key="name" class="item"><view class="item-main">{{item.name}}<view class="item-note"><text user-select>{{item.url}}</text></view></view><view class="item-value">{{item.license}}</view></view></view></view>

@@ -1,0 +1,108 @@
+{
+"about": "功能清单：操作面板、插入菜单、帮助和（以后）AI 注入的唯一来源。params 为 [名称, 默认值, 最小, 最大, 单位, 步长]，可以是数字或含 w d h（零件宽深高）、U V N（所选面的宽、高、厚）、A（所选轴向的长度）、B（弯曲时朝内一侧的厚度）、min max、chars 的算式；步长省略时按范围自动选。code 中 $名 取参数、选项或零件，$_名 是中间变量，#名 取尺寸数值，@place(厚, 沉入) 把刀具放到所选的面上，@new 放置新零件。名称和说明在 i18n：op.*、opp.*、opc.*、opv.*。",
+"common": ["box", "cyl", "hole", "engrave", "fillet", "shell", "radial", "move", "color"],
+"maps": {
+  "open": { "open": "true", "closed": "false" },
+  "keep": { "yes": "true", "no": "false" },
+  "side": { "below": "1", "above": "-1" },
+  "color": { "white": "0.95, 0.95, 0.93", "gray": "0.5, 0.52, 0.55", "black": "0.1, 0.1, 0.11", "red": "0.85, 0.2, 0.18", "orange": "0.95, 0.52, 0.13", "yellow": "0.97, 0.8, 0.18", "green": "0.25, 0.65, 0.35", "blue": "0.16, 0.42, 0.85", "purple": "0.5, 0.3, 0.75" },
+  "material": {
+    "metal": "\"metal\", color=(0.7, 0.72, 0.76), metallic=0.9, roughness=0.25",
+    "brass": "\"brass\", color=(0.82, 0.66, 0.28), metallic=0.9, roughness=0.28",
+    "plastic": "\"plastic\", color=(0.93, 0.93, 0.9), metallic=0, roughness=0.45",
+    "ceramic": "\"ceramic\", color=(0.96, 0.95, 0.92), metallic=0, roughness=0.12",
+    "wood": "\"wood\", color=(0.65, 0.45, 0.27), metallic=0, roughness=0.8",
+    "clear": "\"clear\", color=(0.8, 0.9, 0.95), roughness=0.08, alpha=0.35"
+  }
+},
+"groups": [
+ { "id": "shape", "ops": [
+  { "id": "box", "target": "new", "params": [["w", 40, 2, 200, "mm"], ["d", 30, 2, 200, "mm"], ["h", 20, 1, 200, "mm"]], "code": ["$me = box($w, $d, $h, z0=0)@new"] },
+  { "id": "cyl", "target": "new", "params": [["dia", 30, 2, 200, "mm"], ["h", 20, 1, 200, "mm"]], "code": ["$me = cyl($dia / 2, $h, segs=128, z0=0)@new"] },
+  { "id": "cone", "target": "new", "params": [["dia", 40, 2, 200, "mm"], ["top", 10, 0, 200, "mm"], ["h", 30, 1, 200, "mm"]], "code": ["$me = cone($dia / 2, $top / 2, $h, segs=128) | align_z0(0)@new"] },
+  { "id": "sphere", "target": "new", "params": [["dia", 30, 2, 200, "mm"]], "code": ["$me = sphere($dia / 2, segs=96) | align_z0(0)@new"] },
+  { "id": "ellipsoid", "target": "new", "params": [["w", 50, 2, 200, "mm"], ["d", 30, 2, 200, "mm"], ["h", 20, 2, 200, "mm"]], "code": ["$me = ellipsoid($w / 2, $d / 2, $h / 2, segs=96) | align_z0(0)@new"] },
+  { "id": "capsule", "target": "new", "params": [["dia", 12, 2, 100, "mm"], ["len", 40, 3, 200, "mm"]], "code": ["$me = capsule($dia / 2, max($len - $dia, 0.5), segs=96) | align_z0(0)@new"] },
+  { "id": "torus", "target": "new", "params": [["dia", 50, 5, 200, "mm"], ["thick", 8, 1, 60, "mm"]], "code": ["$me = torus($dia / 2, min($thick, $dia * 0.95) / 2, segs=96) | align_z0(0)@new"] },
+  { "id": "pipe", "target": "new", "params": [["dia", 30, 5, 200, "mm"], ["wall", 2, 0.8, 20, "mm"], ["h", 40, 1, 200, "mm"]], "code": ["$me = pipe($dia / 2, max($dia / 2 - $wall, 0.5), $h, segs=128) | align_z0(0)@new"] },
+  { "id": "poly", "target": "new", "params": [["n", 6, 3, 24, ""], ["dia", 30, 2, 200, "mm"], ["h", 10, 1, 200, "mm"]], "code": ["$me = regpoly2d($n, $dia / 2) | extrude2d(0, $h)@new"] }
+ ] },
+ { "id": "sketch", "ops": [
+  { "id": "plate", "target": "new", "params": [["w", 60, 5, 200, "mm"], ["d", 40, 5, 200, "mm"], ["h", 4, 0.6, 50, "mm"], ["r", 6, 0.5, 50, "mm"]], "code": ["$me = rect2d($w, $d, r=min($r, min($w, $d) * 0.49), segs=16) | extrude2d(0, $h)@new"] },
+  { "id": "squircle", "target": "new", "params": [["w", 60, 5, 200, "mm"], ["d", 40, 5, 200, "mm"], ["h", 5, 0.6, 50, "mm"], ["curve", 4, 2, 10, "", 0.5]], "code": ["$me = superellipse($w / 2, $d / 2, $curve, segs=96) | extrude2d(0, $h)@new"] },
+  { "id": "angle", "target": "new", "params": [["w", 30, 5, 200, "mm"], ["d", 40, 10, 200, "mm"], ["h", 40, 10, 200, "mm"], ["thick", 4, 0.8, 30, "mm"]], "code": ["$_t = min($thick, min($d, $h) * 0.8)", "$me = extrude2d([(0, 0), ($d, 0), ($d, $_t), ($_t, $_t), ($_t, $h), (0, $h)], 0 - $w / 2, $w / 2) | rot(90, 0, 0) | rot(0, 0, 90)@new"] },
+  { "id": "vase", "target": "new", "params": [["dia", 50, 10, 200, "mm"], ["neck", 24, 4, 200, "mm"], ["h", 80, 10, 200, "mm"]], "code": ["$_n = min($neck, $dia) / 2", "$me = revolve([(0, 0), ($dia * 0.35, 0)] + [($_n + ($dia / 2 - $_n) * sin(pi * i / 24) + ($dia * 0.35 - $_n) * (1 - i / 24), $h * i / 24) for i in range(1, 24)] + [($_n, $h), (0, $h)], segs=96)@new"] },
+  { "id": "adapter", "target": "new", "params": [["w", 40, 5, 200, "mm"], ["dia", 25, 4, 200, "mm"], ["h", 30, 2, 200, "mm"]], "code": ["$me = loft([(0, rect2d($w, $w)), ($h, circle2d($dia / 2, segs=96))], segs=96)@new"] },
+  { "id": "bentpipe", "target": "new", "params": [["dia", 10, 2, 40, "mm"], ["w", 60, 20, 200, "mm"], ["h", 60, 20, 200, "mm"]], "code": ["$me = tube(bezier([(0, 0, 0), (0, 0, $h), ($w, 0, 0), ($w, 0, $h)], segs=48), r=min($dia, min($w, $h) * 0.3) / 2) | align_z0(0)@new"] },
+  { "id": "arch", "target": "new", "params": [["w", 80, 20, 200, "mm"], ["h", 30, 5, 200, "mm"], ["d", 12, 1, 60, "mm"], ["thick", 4, 1, 20, "mm"]], "code": ["$_t = min($thick, $w * 0.2, $h * 0.5)", "$me = extrude2d([($w / 2 * cos(pi * i / 48), $h * sin(pi * i / 48)) for i in range(49)] + [(0 - ($w / 2 - $_t) * cos(pi * i / 48), ($h - $_t) * sin(pi * i / 48)) for i in range(49)], 0 - $d / 2, $d / 2) | rot(90, 0, 0)@new"] },
+  { "id": "spring", "target": "new", "params": [["dia", 20, 4, 100, "mm"], ["thick", 2, 0.8, 10, "mm"], ["pitch", 5, 1.5, 30, "mm"], ["turns", 6, 1, 15, ""]], "code": ["$_t = min($thick, $dia * 0.4)", "$_p = max($pitch, $_t * 1.25)", "$me = tube([(($dia - $_t) / 2 * cos(2 * pi * i / 16), ($dia - $_t) / 2 * sin(2 * pi * i / 16), $_p * i / 16) for i in range($turns * 16 + 1)], r=$_t / 2) | align_z0(0)@new"] }
+ ] },
+ { "id": "mech", "ops": [
+  { "id": "gear", "target": "new", "params": [["teeth", 20, 8, 80, ""], ["mod", 2, 0.5, 5, "mm", 0.25], ["h", 8, 1, 60, "mm"], ["bore", 5, 0.5, 40, "mm"]], "code": ["$me = gear($teeth, module=$mod, h=$h, z0=0) | cut(hole(min($bore, $teeth * $mod * 0.6), $h * 4))@new"] },
+  { "id": "helical", "target": "new", "params": [["teeth", 20, 8, 60, ""], ["mod", 2, 0.5, 5, "mm", 0.25], ["h", 10, 2, 60, "mm"], ["angle", 20, -35, 35, "°"], ["bore", 5, 0.5, 40, "mm"]], "code": ["$me = gear($teeth, module=$mod, h=$h, helix=$angle, z0=0) | cut(hole(min($bore, $teeth * $mod * 0.6), $h * 4))@new"] },
+  { "id": "ringgear", "target": "new", "params": [["teeth", 40, 16, 80, ""], ["mod", 1, 0.5, 4, "mm", 0.25], ["h", 8, 1, 60, "mm"], ["rim", 4, 1, 20, "mm"]], "code": ["$me = gear($teeth, module=$mod, h=$h, internal=true, rim=$rim, z0=0)@new"] },
+  { "id": "bevelgear", "target": "new", "params": [["teeth", 20, 12, 48, ""], ["mod", 1.5, 0.5, 4, "mm", 0.25], ["face", 5, 1, 20, "mm"], ["bore", 5, 0.5, 40, "mm"]], "code": ["$me = bevel_gear($teeth, module=$mod, cone=45, face_width=min($face, $teeth * $mod * 0.22), bore=0) | cut(hole(min($bore, $teeth * $mod * 0.3), 200)) | align_z0(0)@new"] },
+  { "id": "worm", "target": "new", "params": [["mod", 1.5, 0.5, 4, "mm", 0.25], ["starts", 1, 1, 4, ""], ["len", 30, 8, 100, "mm"]], "code": ["$me = worm(module=$mod, starts=$starts, length=$len) | align_z0(0)@new"] },
+  { "id": "rod", "target": "new", "params": [["dia", 8, 3, 40, "mm"], ["pitch", 1.25, 0.5, 4, "mm", 0.05], ["len", 25, 5, 100, "mm"]], "code": ["$_p = min($pitch, $dia * 0.25)", "$me = thread($dia / 2 - $_p * 0.6, $dia / 2, $_p, max(floor($len / $_p), 2)) | align_z0(0)@new"] },
+  { "id": "insert", "target": "new", "params": [["dia", 8, 4, 30, "mm"], ["hole", 4, 2, 20, "mm", 0.1], ["h", 10, 3, 60, "mm"], ["depth", 6, 1, 60, "mm"]], "code": ["$me = cyl(max($dia, $hole + 1.6) / 2, $h, segs=96, z0=0) | cut(hole($hole, 2 * min($depth, $h - 1)) | move(0, 0, $h))@new"] }
+ ] },
+ { "id": "text", "ops": [
+  { "id": "text", "target": "new", "text": true, "params": [["size", 15, 4, 100, "mm"], ["thick", 3, 0.4, 30, "mm"]], "code": ["$me = text3d(\"$text\", height=$size, depth=$thick, font=\"cn.ttf\") | align_z0(0)@new"] },
+  { "id": "engrave", "target": "modify", "text": true, "choices": { "face": ["top", "front", "right", "back", "left", "bottom"] }, "params": [["size", "min(V * 0.5, U * 0.7 / chars)", "min(V * 0.15, U * 0.2 / chars)", "min(V * 0.95, U * 0.95 / chars)", "mm"], ["depth", "min(0.8, N * 0.4)", "min(0.2, N * 0.1)", "min(5, N * 0.8)", "mm"], ["u", 0, "0 - U / 2", "U / 2", "mm"], ["v", 0, "0 - V / 2", "V / 2", "mm"]], "code": ["$me = $me | cut(text3d(\"$text\", height=$size, depth=$depth + 0.5, font=\"cn.ttf\")@place($depth + 0.5, $depth))"] },
+  { "id": "emboss", "target": "modify", "text": true, "choices": { "face": ["top", "front", "right", "back", "left", "bottom"] }, "params": [["size", "min(V * 0.5, U * 0.7 / chars)", "min(V * 0.15, U * 0.2 / chars)", "min(V * 0.95, U * 0.95 / chars)", "mm"], ["depth", "min(1, N)", "min(0.2, N * 0.2)", 10, "mm"], ["u", 0, "0 - U * 0.4", "U * 0.4", "mm"], ["v", 0, "0 - V * 0.4", "V * 0.4", "mm"]], "code": ["$me = $me | add(text3d(\"$text\", height=$size, depth=$depth + #sink, font=\"cn.ttf\")@place($depth + #sink, #sink))"] },
+  { "id": "grooves", "target": "modify", "choices": { "face": ["top", "front", "right", "back", "left", "bottom"] }, "params": [["pitch", "max(U, V) / 4", "max(U, V) / 5", "max(U, V) / 2", "mm"], ["wide", "max(U, V) / 40", "max(U, V) / 100", "max(U, V) / 15", "mm"], ["depth", "min(0.6, N * 0.3)", "min(0.2, N * 0.1)", "min(5, N * 0.5)", "mm"]], "code": ["$me = $me | cut($me | grid_on($face, du=$pitch, dv=$pitch, w=$wide, d=2 * $depth, offset=0))"] },
+  { "id": "wave", "target": "new", "params": [["w", 60, 10, 200, "mm"], ["h", 4, 1, 50, "mm"], ["amp", 2, 0.2, 20, "mm"], ["n", 3, 1, 8, ""]], "code": ["$me = heightfield([[$h + $amp * (1 + sin(2 * pi * $n * i / 39) * cos(2 * pi * $n * j / 39)) for i in range(40)] for j in range(40)], cell=$w / 39, base=0)@new"] }
+ ] },
+ { "id": "holes", "ops": [
+  { "id": "hole", "target": "modify", "choices": { "face": ["top", "front", "right", "back", "left", "bottom"] }, "params": [["dia", "min(5, min(U, V) * 0.4)", "min(1, min(U, V) * 0.1)", "min(U, V) * 0.9", "mm"], ["depth", "N * 1.1", "min(1, N * 0.1)", "N * 1.1", "mm"], ["u", 0, "0 - U / 2", "U / 2", "mm"], ["v", 0, "0 - V / 2", "V / 2", "mm"]], "code": ["$me = $me | cut(hole($dia, 2 * $depth)@place(2 * $depth, $depth))"] },
+  { "id": "corners", "target": "modify", "choices": { "face": ["top", "front", "right", "back", "left", "bottom"] }, "params": [["dia", "min(3.4, min(U, V) * 0.15)", "min(1, min(U, V) * 0.05)", "min(U, V) * 0.3", "mm"], ["margin", "min(6, min(U, V) * 0.2)", "min(U, V) * 0.1", "min(U, V) * 0.4", "mm"], ["depth", "N * 1.1", "min(1, N * 0.1)", "N * 1.1", "mm"]], "code": ["$me = $me | cut(hole($dia, 2 * $depth) | array(2, step=(#U - 2 * $margin, 0, 0)) | array(2, step=(0, #V - 2 * $margin, 0)) | move($margin - #U / 2, $margin - #V / 2, 0)@place(2 * $depth, $depth))"] },
+  { "id": "holering", "target": "modify", "choices": { "face": ["top", "front", "right", "back", "left", "bottom"] }, "params": [["dia", "min(4, min(U, V) * 0.12)", "min(1, min(U, V) * 0.03)", "min(U, V) * 0.2", "mm"], ["n", 6, 2, "min(24, 4 + min(U, V) * 2)", ""], ["ring", "min(U, V) * 0.6", "min(U, V) * 0.3", "min(U, V) * 0.8", "mm"], ["depth", "N * 1.1", "min(1, N * 0.1)", "N * 1.1", "mm"]], "code": ["$me = $me | cut(hole(min($dia, $ring * 1.6 / $n), 2 * $depth) | radial($n, r=$ring / 2)@place(2 * $depth, $depth))"] },
+  { "id": "countersink", "target": "modify", "choices": { "face": ["top", "front", "right", "back", "left", "bottom"] }, "params": [["dia", "min(3.4, min(U, V) * 0.2)", "min(1, min(U, V) * 0.05)", "min(U, V) * 0.4", "mm"], ["head", "min(6, min(U, V) * 0.4)", "min(U, V) * 0.1", "min(U, V) * 0.8", "mm"], ["sink", "min(3, N * 0.4)", "min(0.5, N * 0.1)", "N * 0.8", "mm"], ["u", 0, "0 - U / 2", "U / 2", "mm"], ["v", 0, "0 - V / 2", "V / 2", "mm"]], "code": ["$me = $me | cut(hole($dia, #N * 2.2) | add(cyl(max($head, $dia * 1.2) / 2, 2 * $sink, segs=128))@place(#N * 2.2, #N * 1.1))"] },
+  { "id": "threadhole", "target": "modify", "choices": { "face": ["top", "front", "right", "back", "left", "bottom"] }, "params": [["dia", "min(8, min(U, V) * 0.5)", "min(3, min(U, V) * 0.3)", "min(U, V) * 0.8", "mm"], ["pitch", 1.25, 0.5, 4, "mm", 0.05], ["depth", "N * 1.1", "min(3, N * 0.3)", "N * 1.1", "mm"], ["gap", 0.3, 0, 0.8, "mm", 0.05]], "code": ["$_p = min(max($pitch, $depth / 40), $dia * 0.25)", "$_n = max(floor(2 * $depth / $_p), 2)", "$me = $me | cut(thread(($dia + $gap) / 2 - $_p * 0.6, ($dia + $gap) / 2, $_p, $_n) | align(\"z\", \"center\", 0)@place($_n * $_p, $depth))"] }
+ ] },
+ { "id": "combine", "ops": [
+  { "id": "add", "target": "combine", "params": [], "code": ["$me = $me | add($b)"] },
+  { "id": "cut", "target": "combine", "params": [], "code": ["$me = $me | cut($b)"] },
+  { "id": "intersect", "target": "combine", "params": [], "code": ["$me = $me | intersect($b)"] },
+  { "id": "blend", "target": "combine", "params": [["r", "min * 0.15", "min * 0.1", "min * 0.4", "mm"]], "code": ["$me = $me | smooth_add($b, $r, voxel_size=#cell) | bisect(normal=(0, 0, -1), offset=0 - #floor)"] },
+  { "id": "hull", "target": "combine", "params": [], "code": ["$me = hull($me, $b)"] }
+ ] },
+ { "id": "edges", "ops": [
+  { "id": "fillet", "target": "modify", "choices": { "edges": ["sharp", "vertical", "top_rim", "bottom_rim"] }, "params": [["r", "min * 0.1", "min * 0.02", "min * 0.4", "mm"]], "code": ["$me = $me | bevel($edges, $r, segs=6)"] },
+  { "id": "chamfer", "target": "modify", "choices": { "edges": ["top_rim", "vertical", "bottom_rim", "sharp"] }, "params": [["r", "min * 0.08", "min * 0.02", "min * 0.4", "mm"]], "code": ["$me = $me | bevel($edges, $r)"] },
+  { "id": "shell", "target": "modify", "choices": { "open": ["open", "closed"] }, "params": [["wall", "min * 0.1", "min * 0.04", "min * 0.4", "mm"]], "code": ["$me = $me | shell($wall, open_top=$open)"] },
+  { "id": "extrude", "target": "modify", "choices": { "face": ["top", "bottom", "front", "back", "left", "right"] }, "params": [["len", "N * 0.3", "N * 0.05", "N * 2", "mm"]], "code": ["$me = $me | extrude($face, $len)"] },
+  { "id": "inset", "target": "modify", "choices": { "face": ["top", "bottom", "front", "back", "left", "right"] }, "params": [["margin", "min(U, V) * 0.1", "min(U, V) * 0.02", "min(U, V) * 0.4", "mm"], ["depth", "N * 0.2", "N * 0.05", "N * 0.8", "mm"]], "code": ["$me = $me | inset($face, $margin, depth=0 - $depth)"] },
+  { "id": "subsurf", "target": "modify", "params": [["level", 1, 1, 2, "", 1]], "code": ["$me = $me | subsurf(levels=$level)"] }
+ ] },
+ { "id": "place", "ops": [
+  { "id": "move", "target": "modify", "params": [["x", 0, "0 - max * 2", "max * 2", "mm"], ["y", 0, "0 - max * 2", "max * 2", "mm"], ["z", 0, "0 - max * 2", "max * 2", "mm"]], "code": ["$me = $me | move($x, $y, $z)"] },
+  { "id": "rot", "target": "modify", "choices": { "axis": ["z", "x", "y"] }, "params": [["angle", 45, -180, 180, "°"]], "code": ["$me = $me | move(0 - #cx, 0 - #cy, 0 - #cz) | rot($rx, $ry, $rz) | move(#cx, #cy, #cz)"] },
+  { "id": "scale", "target": "modify", "params": [["pct", 150, 20, 300, "%"]], "code": ["$me = $me | move(0 - #cx, 0 - #cy, 0 - #z0) | scale($pct / 100, $pct / 100, $pct / 100) | move(#cx, #cy, #z0)"] },
+  { "id": "mirror", "target": "modify", "choices": { "axis": ["x", "y", "z"], "keep": ["yes", "no"] }, "params": [["gap", "A * 0.2", 0, "A * 2", "mm"]], "code": ["$me = $me | align($axis, \"min\", $gap / 2) | mirror($axis, union=$keep)"] },
+  { "id": "array", "target": "modify", "choices": { "axis": ["x", "y", "z"] }, "params": [["n", 3, 2, 20, ""], ["pitch", "A * 1.2", "A * 0.5", "A * 3", "mm"]], "code": ["$me = $me | array($n, step=($sx, $sy, $sz))"] },
+  { "id": "radial", "target": "modify", "choices": { "axis": ["z", "x", "y"] }, "params": [["n", 6, 2, 24, ""], ["r", "max * 1.5", "max * 0.5", "max * 4", "mm"]], "code": ["$me = $me | move(0 - #cx, 0 - #cy, 0 - #cz) | radial($n, r=$r, axis=$axis) | move(#cx, #cy, #cz)"] },
+  { "id": "ground", "target": "modify", "params": [], "code": ["$me = $me | align_z0(0)"] },
+  { "id": "remove", "target": "remove", "params": [], "code": ["del(\"$me\")"] }
+ ] },
+ { "id": "deform", "ops": [
+  { "id": "bend", "target": "modify", "choices": { "axis": ["x", "y", "z"] }, "params": [["angle", "min(60, 60 * A / B)", "0 - min(180, 90 * A / B)", "min(180, 90 * A / B)", "°"]], "code": ["$me = $me | deform(\"bend\", axis=$axis, angle=$angle)"] },
+  { "id": "twist", "target": "modify", "choices": { "axis": ["z", "x", "y"] }, "params": [["angle", 45, "0 - min(180, 15 + 500 * min / max)", "min(180, 15 + 500 * min / max)", "°"]], "code": ["$me = $me | deform(\"twist\", axis=$axis, angle=$angle, subdivs=24)"] },
+  { "id": "taper", "target": "modify", "params": [["pct", 50, 10, 200, "%"]], "code": ["$me = $me | deform(\"taper\", axis=\"z\", factor=$pct / 100 - 1)"] },
+  { "id": "shear", "target": "modify", "choices": { "dir": ["x", "y"] }, "params": [["angle", 15, -45, 45, "°"]], "code": ["$me = $me | deform(\"shear\", axis=\"z\", angle=$angle, dir=$dir)"] },
+  { "id": "follow", "target": "modify", "params": [["rise", "min(w * 0.25, w * w / h * 0.08)", "0 - min(w * 0.5, w * w / h * 0.16)", "min(w * 0.5, w * w / h * 0.16)", "mm"]], "code": ["$me = $me | deform(\"curve\", path=bezier([(#x0, #cy, #cz), (#cx, #cy, #cz + 2 * $rise), (#x1, #cy, #cz)]), axis=\"x\") | align_z0(#z0)"] },
+  { "id": "noise", "target": "modify", "params": [["amount", "min * 0.03", "min * 0.005", "min * 0.1", "mm"], ["seed", 1, 1, 20, ""]], "code": ["$me = $me | subsurf(levels=2, crease=true) | deform(\"noise\", amount=$amount, scale=#nscale, seed=$seed)"] }
+ ] },
+ { "id": "mesh", "ops": [
+  { "id": "split", "target": "modify", "choices": { "side": ["below", "above"] }, "params": [["z", "h * 0.5", "h * 0.05", "h * 0.95", "mm"]], "code": ["$me = $me | bisect(normal=(0, 0, $side), offset=$side * (#z0 + $z))"] },
+  { "id": "decimate", "target": "modify", "params": [["pct", 50, 10, 100, "%"]], "code": ["$me = $me | decimate(ratio=$pct / 100)"] },
+  { "id": "remesh", "target": "modify", "params": [["grain", "max / 40", "max / 80", "max / 15", "mm"]], "code": ["$me = $me | remesh(voxel_size=$grain)"] },
+  { "id": "repair", "target": "modify", "params": [], "code": ["$me = $me | repair()"] }
+ ] },
+ { "id": "look", "ops": [
+  { "id": "color", "target": "modify", "choices": { "color": ["blue", "white", "gray", "black", "red", "orange", "yellow", "green", "purple"] }, "params": [], "code": ["$me = $me | color($color)"] },
+  { "id": "material", "target": "modify", "choices": { "material": ["metal", "brass", "plastic", "ceramic", "wood", "clear"] }, "params": [], "code": ["$me = $me | mat($material)"] },
+  { "id": "facecolor", "target": "modify", "choices": { "face": ["top", "bottom", "front", "back", "left", "right"], "color": ["orange", "white", "gray", "black", "red", "yellow", "green", "blue", "purple"] }, "params": [], "code": ["$me = $me | color($color, faces=$face)"] }
+ ] }
+]
+}

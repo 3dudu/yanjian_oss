@@ -1,0 +1,13 @@
+<view class="page">
+  <view class="group-title">{{material}} · {{t.step1}}</view>
+  <view class="group">
+    <image class="piece" src="/calibrate/piece.png" mode="aspectFit" />
+    <view class="item"><view class="item-main">66 × 20 × 3 mm</view><button class="btn second small" hover-class="press" disabled="{{!file}}" bindtap="send">{{t.send}}</button></view>
+  </view>
+  <view class="group-title">{{t.step2}}</view>
+  <view class="group">
+    <view wx:for="{{holes}}" wx:key="label" class="item"><view class="item-main">{{item.label}}</view><input class="item-input" type="digit" data-i="{{index}}" maxlength="6" placeholder="{{item.hint}}" placeholder-class="hint" cursor-spacing="100" bindinput="type" aria-label="{{item.label}}" /><text class="item-unit">mm</text></view>
+  </view>
+  <view class="group gap"><view class="item"><view class="item-main strong">{{t.result}}</view><view class="{{result ? 'accent strong' : odd ? 'bad result-note' : 'result-note'}}">{{result || note}}</view></view></view>
+  <button class="btn main wide" hover-class="press" disabled="{{!result}}" bindtap="save">{{t.save}}</button>
+</view>

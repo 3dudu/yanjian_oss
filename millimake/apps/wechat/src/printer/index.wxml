@@ -1,0 +1,21 @@
+<view class="page">
+  <view class="group-title">{{name}}</view>
+  <view class="group">
+    <view class="item"><view class="item-main">{{t.volume}}</view><view class="item-value">{{volume}}</view></view>
+    <view class="item"><view class="item-main">{{t.nozzle}}</view><view class="item-value">{{nozzle}}</view></view>
+    <view class="item tap" hover-class="press" bindtap="edit" aria-role="button"><view class="item-main accent">{{t.edit}}</view><view class="arrow" /></view>
+  </view>
+  <view class="group-title">{{t.materials}}</view>
+  <view class="group">
+    <view class="item"><view class="item-main">{{t.compensate}}<view class="item-note">{{t.compensateHint}}</view></view><switch checked="{{compensate}}" color="#0A59F7" bindchange="toggle" aria-label="{{t.compensate}}" /></view>
+  </view>
+  <view class="group gap">
+    <view wx:for="{{materials}}" wx:key="name" class="item material">
+      <view class="radio-tap" hover-class="press" data-name="{{item.name}}" bindtap="pick" aria-role="radio" aria-checked="{{item.on}}" aria-label="{{item.name}} {{t.active}}"><view class="radio {{item.on ? 'on' : ''}}" /></view>
+      <view class="material-open" hover-class="press" data-name="{{item.name}}" bindtap="calibrate" aria-role="button">
+        <view class="item-main">{{item.name}}<view class="item-note">{{item.note}}</view></view><view class="item-value">{{item.value}}</view><view class="arrow" />
+      </view>
+    </view>
+  </view>
+  <view class="group-foot">{{hint}}</view>
+</view>

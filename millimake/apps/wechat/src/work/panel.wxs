@@ -1,0 +1,25 @@
+// 面板的展开、收起和拖动。放在视图层执行，跟手，不经过逻辑层
+var FLING = 0.6; // 像素/毫秒：快速滑动时不看位置，直接展开或收起
+var s = { y: 0, last: 0, at: 0, speed: 0, height: 0, open: false, low: 0, high: 0 };
+
+function put(page, height, moving) { page.selectComponent('.panel').setStyle({ height: height + 'px', transition: moving ? 'none' : 'height .28s cubic-bezier(.2,.8,.2,1)' }); }
+function read(ins) { var d = ins.getDataset(); s.low = d.low; s.high = d.high; s.open = d.open; }
+
+module.exports = {
+  /** 逻辑层改了 expanded，或窗口大小变了 */
+  sync: function (now, old, page, ins) { read(ins); put(page, s.open ? s.high : s.low, false); },
+  start: function (e, page) { read(e.instance); s.y = s.last = e.touches[0].clientY; s.at = e.timeStamp; s.speed = 0; s.height = s.open ? s.high : s.low; },
+  move: function (e, page) {
+    var y = e.touches[0].clientY, dt = e.timeStamp - s.at;
+    if (dt > 0) { s.speed = (s.last - y) / dt; s.last = y; s.at = e.timeStamp; }
+    if (Math.abs(y - s.y) > 4) put(page, Math.min(s.high, Math.max(s.low, s.height + s.y - y)), true);
+    return false;
+  },
+  end: function (e, page) {
+    var h = s.height + s.y - s.last;
+    // 几乎没动就是点按：直接切换。不用 tap 事件，拦下触摸后手机上可能收不到
+    var open = Math.abs(s.last - s.y) <= 4 ? !s.open : Math.abs(s.speed) > FLING ? s.speed > 0 : h > (s.low + s.high) / 2;
+    put(page, open ? s.high : s.low, false);
+    page.callMethod('setExpanded', { open: open });
+  },
+};

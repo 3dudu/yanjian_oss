@@ -1,0 +1,48 @@
+<view class="page">
+  <view class="ask">
+    <block wx:if="{{unfinished}}">
+      <view class="dim">{{t.pending}}</view>
+      <view class="wish">{{unfinished}}</view>
+      <view class="buttons">
+        <button class="btn second" hover-class="press" bindtap="discard">{{t.discard}}</button>
+        <button class="btn main" hover-class="press" bindtap="resume">{{t.resume}}</button>
+      </view>
+    </block>
+    <block wx:else>
+      <textarea class="input" model:value="{{text}}" placeholder="{{t.placeholder}}" placeholder-class="hint" maxlength="1000" show-confirm-bar="{{false}}" cursor-spacing="72" />
+      <button class="btn main" hover-class="press" disabled="{{!text}}" bindtap="generate">{{t.generate}}</button>
+      <view class="dim note">{{t.notice}}</view>
+    </block>
+  </view>
+  <button class="btn second import" hover-class="press" bindtap="pickFile">{{t.import}}</button>
+  <view wx:if="{{space}}" class="space">{{space}}</view>
+  <block wx:if="{{any}}">
+    <view class="title">{{t.projects}}</view>
+    <input class="search" value="{{query}}" maxlength="40" placeholder="{{t.search}}" placeholder-class="hint" confirm-type="search" bindinput="search" aria-label="{{t.search}}" />
+    <view wx:if="{{noMatch}}" class="empty">{{noMatch}}</view>
+    <view wx:else class="list">
+      <view wx:for="{{projects}}" wx:key="id" class="row">
+        <view class="open" hover-class="press" data-id="{{item.id}}" bindtap="open">
+          <image wx:if="{{item.thumb}}" class="thumb" src="{{item.thumb}}" mode="aspectFit" />
+          <view wx:else class="thumb" />
+          <view class="info">
+            <view class="name">{{item.name}}</view>
+            <view class="dim">{{item.size}}</view>
+            <view class="dim">{{item.when}}</view>
+          </view>
+        </view>
+        <view class="more" hover-class="press" data-id="{{item.id}}" data-name="{{item.name}}" bindtap="more" aria-role="button" aria-label="{{t.more}}">
+          <view class="dot" /><view class="dot" /><view class="dot" />
+        </view>
+      </view>
+    </view>
+  </block>
+  <view wx:elif="{{loaded}}" class="empty">{{t.empty}}</view>
+  <view class="title">{{t.samples}}</view>
+  <view class="samples">
+    <view wx:for="{{samples}}" wx:key="id" class="sample" hover-class="press" data-id="{{item.id}}" bindtap="create">
+      <image class="shot" src="/samples/{{item.id}}.png" mode="aspectFit" />
+      <view class="sample-name">{{item.name}}</view>
+    </view>
+  </view>
+</view>

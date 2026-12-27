@@ -1,0 +1,175 @@
+<wxs src="./panel.wxs" module="drag" />
+<import src="./tiles.wxml" />
+<view class="page" style="padding-top: {{status}}px">
+  <view class="nav" style="height: {{nav}}px">
+    <view class="nav-back" hover-class="press" bindtap="back" aria-role="button" aria-label="{{t.back}}"><view class="icon i-back" /></view>
+    <view class="nav-title" style="margin: 0 {{side}}px"><view class="nav-name">{{name}}</view><view wx:if="{{subtitle}}" class="nav-sub">{{subtitle}}</view></view>
+  </view>
+
+  <view class="stage" style="height: {{high - low}}px">
+    <view wx:if="{{flat}}" class="still"><image wx:if="{{still}}" src="{{still}}" mode="aspectFit" /><text>{{t.flat}}</text></view>
+    <view wx:else class="fill {{page || expanded || inserting ? 'away' : ''}}" style="height: {{high}}px" catchtouchstart="touch" catchtouchmove="touch" catchtouchend="touch" catchtouchcancel="touch">
+      <canvas id="gl" type="webgl2" class="fill" />
+      <canvas id="overlay" type="2d" class="fill marks" />
+    </view>
+    <view wx:if="{{busy}}" class="busy">{{busy}}</view>
+    <block wx:if="{{hasModel}}">
+      <view class="float actions">
+        <view class="action {{canUndo ? '' : 'off'}}" hover-class="press" bindtap="undo" aria-role="button" aria-label="{{t.undo}}"><view class="icon i-undo" /></view>
+        <view class="action {{ready ? '' : 'off'}}" hover-class="press" bindtap="openExport" aria-role="button" aria-label="{{t.export}}"><view class="icon i-export" /></view>
+      </view>
+      <view class="float tools">
+        <view wx:for="{{tools}}" wx:key="id" class="tool {{item.id === tool || (item.id === 'display' && (menu || style !== 'solid')) ? 'on' : ''}}" hover-class="press" data-id="{{item.id}}" bindtap="{{item.tap}}" aria-role="button"><view class="icon i-{{item.id}}" /><text>{{item.name}}</text></view>
+      </view>
+      <view wx:if="{{menu}}" class="float menu">
+        <view wx:for="{{styles}}" wx:key="id" class="menu-row" hover-class="press" data-id="{{item.id}}" bindtap="pickStyle"><text class="grow">{{item.name}}</text><view wx:if="{{item.id === style}}" class="icon small i-check accent" /></view>
+        <view class="menu-line" />
+        <view class="menu-views"><view wx:for="{{views}}" wx:key="id" class="menu-view" hover-class="press" data-id="{{item.id}}" bindtap="look">{{item.name}}</view></view>
+      </view>
+      <view class="corner">
+        <view wx:if="{{tool === 'section' && size}}" class="float cut">
+          <view class="cut-line">
+            <slider class="grow" min="1" max="99" value="{{section}}" block-size="20" block-color="#ffffff" activeColor="{{accent}}" backgroundColor="{{track}}" bindchanging="slideSection" bindchange="dropSection" aria-label="{{t.position}}" />
+            <view class="cut-tap" hover-class="press" bindtap="flip" aria-role="button" aria-label="{{t.flip}}"><view class="icon small i-flip" /></view>
+            <view class="cut-tap {{cutOpen ? 'accent' : ''}}" hover-class="press" bindtap="toggleAngles" aria-role="button" aria-label="{{t.angle}}"><view class="icon small i-angle" /></view>
+          </view>
+          <block wx:if="{{cutOpen}}">
+            <view class="cut-presets"><view wx:for="{{presets}}" wx:key="id" class="cut-preset {{item.id === preset ? 'accent' : ''}}" hover-class="press" data-id="{{item.id}}" bindtap="preset">{{item.name}}</view></view>
+            <view class="cut-line"><text class="cut-name">{{t.azimuth}}</text><slider class="grow" min="0" max="359" value="{{azimuth}}" block-size="20" block-color="#ffffff" activeColor="{{accent}}" backgroundColor="{{track}}" data-k="azimuth" bindchanging="slideAngle" bindchange="dropAngle" aria-label="{{t.azimuth}}" /><text class="cut-value">{{azimuthText || '0°'}}</text></view>
+            <view class="cut-line"><text class="cut-name">{{t.tilt}}</text><slider class="grow" min="-90" max="90" value="{{tilt}}" block-size="20" block-color="#ffffff" activeColor="{{accent}}" backgroundColor="{{track}}" data-k="tilt" bindchanging="slideAngle" bindchange="dropAngle" aria-label="{{t.tilt}}" /><text class="cut-value">{{tiltText || '0°'}}</text></view>
+          </block>
+        </view>
+        <view wx:if="{{size}}" class="float size-pill">{{size}}</view>
+      </view>
+    </block>
+    <view wx:if="{{failed}}" class="banner bad"><text>{{message}}</text><view class="retry" hover-class="press" catchtap="retry">{{t.retry}}</view></view>
+  </view>
+
+  <view class="panel" style="height: {{low}}px">
+    <view class="handle-area" data-low="{{low}}" data-high="{{high}}" data-open="{{expanded}}" change:prop="{{drag.sync}}" prop="{{[low, high, expanded]}}" catchtouchstart="{{drag.start}}" catchtouchmove="{{drag.move}}" catchtouchend="{{drag.end}}" catchtouchcancel="{{drag.end}}" aria-role="button" aria-label="{{expanded ? t.collapse : t.expand}}"><view class="handle" /></view>
+    <view wx:if="{{hasModel && !op}}" class="segment tabs"><view wx:for="{{tabs}}" wx:key="id" class="seg {{item.id === tab ? 'on' : ''}}" hover-class="press" data-tab="{{item.id}}" bindtap="pickTab" aria-role="tab">{{item.name}}</view></view>
+    <view wx:if="{{expanded && size}}" class="size-open">{{size}}</view>
+    <view wx:if="{{message && !failed && tab !== 'chat'}}" class="error">{{message}}</view>
+
+    <scroll-view wx:if="{{tab === 'params'}}" scroll-y class="body">
+      <view class="inner">
+        <view wx:if="{{noParams}}" class="dim">{{t.noParams}}</view>
+        <template wx:for="{{params}}" wx:key="name" is="row" data="{{item, i: index, list: 'params', off: !ready, accent, track}}" />
+        <block wx:if="{{hasHoles}}">
+          <view class="line"><text class="dim grow">{{t.holes}}</text><view class="comp" hover-class="press" bindtap="compensate">{{comp}}</view></view>
+          <view class="cells"><view wx:for="{{holes}}" wx:key="index" class="cell"><text class="grow">{{item.label}}</text><text class="dim">{{item.text}}</text></view></view>
+          <view class="dim hint-line">{{compHint}}</view>
+        </block>
+      </view>
+    </scroll-view>
+
+    <block wx:elif="{{tab === 'ops'}}">
+      <scroll-view wx:if="{{!op}}" scroll-y class="body">
+        <view class="inner">
+          <block wx:if="{{showParts}}"><view class="dim">{{t.part}}</view><view class="wrap"><view wx:for="{{partChips}}" wx:key="id" class="chip {{item.on ? 'on' : ''}}" hover-class="press" data-id="{{item.id}}" bindtap="pickPart">{{item.name}}</view></view></block>
+          <template is="tiles" data="{{groups, single}}" />
+        </view>
+      </scroll-view>
+      <block wx:else>
+        <view class="op-head">
+          <button class="btn second small" hover-class="press" bindtap="cancelOp">{{t.cancel}}</button>
+          <view class="op-title"><view wx:if="{{opBusy}}" class="spin" /><text>{{opName}}</text><view class="op-help" hover-class="press" bindtap="opHelp" aria-role="button" aria-label="{{t.help}}"><view class="icon small i-help dim" /></view></view>
+          <button class="btn main small" hover-class="press" disabled="{{opBlocked}}" bindtap="finishOp">{{t.done}}</button>
+        </view>
+        <scroll-view scroll-y class="body">
+          <view class="inner">
+            <view wx:if="{{opProblem}}" class="error flat">{{opProblem}}</view>
+            <input wx:if="{{hasText}}" class="text-input" value="{{opText}}" maxlength="40" placeholder="{{t.textHint}}" placeholder-class="hint" cursor-spacing="60" confirm-type="done" bindinput="typeOpText" />
+            <view wx:for="{{opChoices}}" wx:key="key" wx:for-item="c" class="choice"><view class="dim">{{c.name}}</view><view class="wrap"><view wx:for="{{c.values}}" wx:key="id" class="chip {{item.on ? 'on' : ''}}" hover-class="press" data-key="{{c.key}}" data-id="{{item.id}}" bindtap="chooseOp">{{item.name}}</view></view></view>
+            <template wx:for="{{opRows}}" wx:key="name" is="row" data="{{item, i: index, list: 'opRows', off: false, accent, track}}" />
+            <view wx:if="{{combine}}" class="line"><text class="grow">{{t.keep}}</text><switch checked="{{keep}}" color="{{accent}}" bindchange="keepOther" /></view>
+            <view wx:if="{{faceHint}}" class="dim hint-line">{{t.faceHint}}</view>
+          </view>
+        </scroll-view>
+      </block>
+    </block>
+
+    <view wx:elif="{{tab === 'code'}}" class="body code">
+      <view class="wrap">
+        <button class="btn main small" hover-class="press" disabled="{{running || !ready}}" bindtap="runCode">{{t.run}}</button>
+        <button class="btn second small" hover-class="press" bindtap="openInsert">{{t.insert}}</button>
+        <button class="btn second small" hover-class="press" bindtap="revertCode">{{t.revert}}</button>
+        <button class="btn second small" hover-class="press" bindtap="copyCode">{{t.copy}}</button>
+      </view>
+      <view wx:if="{{codeError}}" class="code-error"><text user-select>{{codeError}}</text></view>
+      <textarea class="code-text" value="{{code}}" maxlength="-1" disable-default-padding show-confirm-bar="{{false}}" cursor-spacing="24" bindinput="typeCode" bindfocus="focusCode" />
+      <view class="dim hint-line">{{t.codeHint}}</view>
+    </view>
+    <view wx:else class="body chat">
+      <scroll-view scroll-y class="talk" scroll-into-view="{{scrollTo}}">
+        <view class="talk-inner">
+          <view wx:if="{{noMessages}}" class="dim">{{t.chatEmpty}}</view>
+          <view wx:for="{{messages}}" wx:key="id" class="message {{item.mine ? 'mine' : ''}}">
+            <view class="bubble {{item.muted ? 'dim' : ''}}">
+              <text user-select>{{item.text}}</text>
+              <view wx:if="{{item.size}}" class="note">{{item.size}}</view>
+              <view wx:if="{{item.step}}" class="note">{{item.step}}</view>
+              <block wx:if="{{item.stale}}">
+                <view class="note">{{t.stale}}</view>
+                <button class="btn main small apply" hover-class="press" disabled="{{!idle}}" data-id="{{item.id}}" bindtap="applyLater">{{t.apply}}</button>
+              </block>
+            </view>
+          </view>
+          <view wx:if="{{!idle}}" class="progress">
+            <text class="{{chatError ? 'bad' : 'dim'}}">{{chatError || chatStatus}}</text>
+            <button wx:if="{{chatError}}" class="btn main small" hover-class="press" bindtap="retryChat">{{t.retry}}</button>
+            <button class="btn second small" hover-class="press" disabled="{{applying}}" bindtap="cancelChat">{{t.cancel}}</button>
+          </view>
+          <view id="end" class="end" />
+        </view>
+      </scroll-view>
+      <scroll-view wx:if="{{noMessages && hasModel}}" scroll-x class="asks"><view class="ask-row"><view wx:for="{{asks}}" wx:key="*this" class="chip on" hover-class="press" data-text="{{item}}" bindtap="sendAsk">{{item}}</view></view></scroll-view>
+      <view class="compose">
+        <textarea class="input" model:value="{{text}}" auto-height maxlength="1000" placeholder="{{hasModel ? t.input : t.inputNew}}" placeholder-class="hint" show-confirm-bar="{{false}}" cursor-spacing="16" />
+        <button class="btn main small" hover-class="press" disabled="{{!idle || !text}}" bindtap="sendChat">{{t.sendChat}}</button>
+      </view>
+      <view class="ai-note">{{t.notice}}</view>
+    </view>
+  </view>
+
+  <view wx:if="{{inserting}}" class="mask" catchtouchmove="noop" bindtap="closeInsert" />
+  <view wx:if="{{inserting}}" class="sheet tall">
+    <view class="sheet-head"><text class="head">{{t.insert}}</text><view class="close" hover-class="press" bindtap="closeInsert">{{t.close}}</view></view>
+    <scroll-view scroll-y class="sheet-body">
+      <view class="group">{{t.insertMore}}</view>
+      <view class="wrap"><view class="chip" hover-class="press" data-id="param" bindtap="insertLine">{{t.insertParam}}</view><view class="chip" hover-class="press" data-id="hole" bindtap="insertLine">{{t.insertHole}}</view></view>
+      <template is="tiles" data="{{groups, single: false}}" />
+    </scroll-view>
+  </view>
+  <view wx:if="{{sheet}}" class="mask" catchtouchmove="noop" bindtap="closeExport" />
+  <view wx:if="{{sheet}}" class="sheet" catchtouchmove="noop">
+    <view class="sheet-head"><text class="head">{{t.export}}</text><view class="close" hover-class="press" bindtap="closeExport">{{t.close}}</view></view>
+    <scroll-view scroll-y class="export-body">
+      <view class="size">{{size}}</view>
+      <view wx:for="{{checks}}" wx:key="text" class="{{item.ok ? 'good' : 'warn'}}">{{item.text}}</view>
+      <view wx:if="{{wall}}" class="{{wall.ok ? 'good' : 'warn'}}">{{wall.text}}</view>
+      <view class="line pick" hover-class="press" bindtap="compensate" aria-role="button"><view class="grow">{{t.material}}<view class="dim">{{materialNote}}</view></view><view class="comp">{{material}}</view></view>
+      <button wx:if="{{outdated}}" class="btn second small" hover-class="press" disabled="{{comping}}" bindtap="applyComp">{{outdated}}</button>
+      <view class="formats">
+        <view wx:for="{{formats}}" wx:key="id" class="format {{item.id === format ? 'on' : ''}}" hover-class="press" data-id="{{item.id}}" bindtap="pickFormat" aria-role="radio" aria-checked="{{item.id === format}}">
+          <view class="format-name">{{item.name}}</view><view class="dim">{{item.note}}</view>
+        </view>
+        <view class="more-formats accent" hover-class="press" bindtap="toggleFormats" aria-role="button">{{moreFormats ? t.less : t.more}}</view>
+      </view>
+    </scroll-view>
+    <view wx:if="{{exportError}}" class="warn">{{exportError}}</view>
+    <button class="btn main wide" hover-class="press" disabled="{{!file || comping}}" bindtap="send">{{file || exportError ? t.send : t.preparing}}</button>
+  </view>
+  <view wx:if="{{importing}}" class="sheet" catchtouchmove="noop">
+    <view class="sheet-head"><text class="head">{{t.importTitle}}</text><view class="close" hover-class="press" bindtap="back">{{t.close}}</view></view>
+    <view class="import-name">{{importName}}</view>
+    <block wx:if="{{askUnit}}">
+      <view class="group">{{t.unitHint}}</view>
+      <view class="segment"><view wx:for="{{units}}" wx:key="id" class="seg {{item.id === unit ? 'on' : ''}}" hover-class="press" data-id="{{item.id}}" bindtap="pickUnit" aria-role="radio" aria-checked="{{item.id === unit}}">{{item.name}}</view></view>
+    </block>
+    <view wx:if="{{importSize}}" class="size import-size">{{importSize}}</view>
+    <view class="import-note {{importSize ? (importOk ? 'good' : 'warn') : 'dim'}}">{{importNote}}</view>
+    <button class="btn main wide" hover-class="press" disabled="{{!importSize || saving}}" bindtap="finishImport">{{t.importIt}}</button>
+  </view>
+  <include src="./pages.wxml" />
+</view>

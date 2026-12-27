@@ -1,0 +1,8 @@
+<view class="page">
+  <view wx:if="{{none}}" class="nothing">{{t.empty}}</view>
+  <block wx:else>
+    <view class="group top"><view wx:for="{{rows}}" wx:key="id" class="item"><view class="item-main">{{item.name}}<view class="item-note">{{item.when}}</view></view><button class="btn second small" hover-class="press" data-id="{{item.id}}" bindtap="restore">{{t.restore}}</button></view></view>
+    <view class="group-foot">{{t.keep}}</view>
+    <button class="btn second wide bad-text" hover-class="press" bindtap="clear">{{t.clear}}</button>
+  </block>
+</view>

@@ -1,0 +1,28 @@
+{
+  "light": {
+    "bar": "#F1F3F5",
+    "barText": "black",
+    "barText2": "dark",
+    "page": "#F1F3F5",
+    "tab": "#FFFFFF",
+    "tabText": "#6B7075",
+    "tabOn": "#0A59F7",
+    "tabLine": "black",
+    "homeOn": "tab/home-on.png",
+    "printerOn": "tab/printer-on.png",
+    "meOn": "tab/me-on.png"
+  },
+  "dark": {
+    "bar": "#000000",
+    "barText": "white",
+    "barText2": "light",
+    "page": "#000000",
+    "tab": "#141416",
+    "tabText": "#9AA0A6",
+    "tabOn": "#5B8FF9",
+    "tabLine": "white",
+    "homeOn": "tab/home-dark.png",
+    "printerOn": "tab/printer-dark.png",
+    "meOn": "tab/me-dark.png"
+  }
+}

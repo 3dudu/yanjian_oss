@@ -1,0 +1,7 @@
+<view class="page">
+  <view class="group top"><view class="item"><view class="item-main">{{t.name}}</view><input class="item-input long" model:value="{{name}}" maxlength="40" aria-label="{{t.name}}" /></view></view>
+  <view class="group gap">
+    <view wx:for="{{fields}}" wx:key="id" class="item"><view class="item-main">{{item.label}}</view><input class="item-input" type="digit" value="{{item.text}}" data-i="{{index}}" maxlength="8" cursor-spacing="80" bindinput="type" aria-label="{{item.label}}" /><text class="item-unit">mm</text></view>
+  </view>
+  <button class="btn main wide" hover-class="press" bindtap="save">{{t.save}}</button>
+</view>

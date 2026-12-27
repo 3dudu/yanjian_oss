@@ -1,0 +1,3 @@
+[submodule "millimake/engine/sculta"]
+	path = millimake/engine/sculta
+	url = https://github.com/wrong-nebula/sculta

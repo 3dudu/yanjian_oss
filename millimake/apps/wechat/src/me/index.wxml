@@ -1,0 +1,13 @@
+<view class="page">
+  <view class="group top"><view class="item tap" hover-class="press" data-url="/help/index" bindtap="go" aria-role="button"><view class="item-main">{{t.help}}<view class="item-note">{{t.helpHint}}</view></view><view class="arrow" /></view></view>
+  <view class="group gap">
+    <view class="item"><view class="item-main">{{t.realtime}}<view class="item-note">{{t.realtimeHint}}</view></view><switch checked="{{realtime}}" color="#0A59F7" bindchange="toggleRealtime" aria-label="{{t.realtime}}" /></view>
+    <view class="item"><view class="item-main">{{t.ai}}<view class="item-note">{{t.aiHint}}</view></view><switch checked="{{ai}}" color="#0A59F7" bindchange="toggleAi" aria-label="{{t.ai}}" /></view>
+  </view>
+  <view class="group gap"><view class="item tap" hover-class="press" data-url="/trash/index" bindtap="go" aria-role="button"><view class="item-main">{{t.trash}}</view><view class="item-value">{{trash}}</view><view class="arrow" /></view></view>
+  <view class="group gap">
+    <view class="item tap" hover-class="press" bindtap="privacy" aria-role="button"><view class="item-main">{{t.privacy}}</view><view class="arrow" /></view>
+    <view class="item tap" hover-class="press" data-url="/licenses/index" bindtap="go" aria-role="button"><view class="item-main">{{t.licenses}}</view><view class="arrow" /></view>
+    <view class="item"><view class="item-main">{{t.version}}</view><view class="item-value">{{version}}</view></view>
+  </view>
+</view>

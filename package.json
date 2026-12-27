@@ -1,0 +1,27 @@
+{
+  "name": "millimake_xhs",
+  "private": true,
+  "type": "module",
+  "version": "1.0.0",
+  "scripts": {
+    "engine": "node scripts/engine.mjs",
+    "build": "node build.mjs",
+    "pretest": "npm run engine",
+    "test": "vitest run",
+    "e2e": "playwright test",
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "preact": "^10.25.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^22.10.0",
+    "@types/three": "0.170.0",
+    "binaryen": "123.0.0",
+    "esbuild": "^0.25.0",
+    "three": "0.170.0",
+    "typescript": "~5.6.3",
+    "vitest": "^2.1.8"
+  }
+}

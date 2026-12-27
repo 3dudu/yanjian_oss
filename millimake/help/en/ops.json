@@ -1,0 +1,73 @@
+{
+  "hole": [
+    "A depth larger than the part goes right through. Reduce it for a blind hole.",
+    "Enter the diameter you want after printing. The app adds compensation."
+  ],
+  "corners": [
+    "Margin is measured from the edge to the hole’s center. Keep it at least as large as the screw head."
+  ],
+  "countersink": [
+    "For a common M3 socket screw: diameter 3.4, head 6, head depth 3.2."
+  ],
+  "threadhole": [
+    "If the screw won’t go in, add 0.1 to the fit gap. If it’s loose, reduce it."
+  ],
+  "insert": [
+    "Follow your insert’s datasheet for the hole. Make it 1–2 mm deeper than the insert to leave room for melted plastic."
+  ],
+  "fillet": [
+    "For fewer supports, use a chamfer on the bottom edge, not a rounded one.",
+    "If All edges doesn’t work, do Vertical and Top as two steps."
+  ],
+  "shell": [
+    "Round the edges first, then shell. The inside follows the curve.",
+    "Closed gives you a hollow part. Supports inside can’t be removed."
+  ],
+  "engrave": [
+    "Strokes thinner than the nozzle won’t print. With a 0.4 mm nozzle, keep Chinese characters above 8 mm.",
+    "The top face gives the best result. On the bottom, the first layer may fill in fine strokes."
+  ],
+  "emboss": [
+    "On side faces, text raised more than 1 mm may need supports."
+  ],
+  "text": [
+    "Separate characters aren’t connected. Place them on a plate and join them before printing."
+  ],
+  "gear": [
+    "The distance between two gears’ centers is module × (teeth 1 + teeth 2) ÷ 2."
+  ],
+  "add": [
+    "The parts should overlap slightly. If they only touch, push one 0.1 mm into the other."
+  ],
+  "cut": [
+    "The selected part stays and the other acts as the cutter. To swap them, select the other part first."
+  ],
+  "blend": [
+    "The area near the seam bulges slightly. The base is trimmed flat.",
+    "Larger parts take longer."
+  ],
+  "scale": [
+    "Holes scale too. Add screw holes after scaling."
+  ],
+  "bend": [
+    "The part must be long and thin enough to bend. The angle range adapts to its size."
+  ],
+  "decimate": [
+    "Useful for heavy imported models. Holes become less round."
+  ],
+  "remesh": [
+    "Sharp edges get softer. Use it mainly to repair imported models."
+  ],
+  "split": [
+    "For parts too tall for your printer, split them: keep the lower half and export, undo, then keep the upper half."
+  ],
+  "color": [
+    "Colors are saved in GLB and USDZ. 3MF and STL don’t carry color yet."
+  ],
+  "remove": [
+    "Its sliders stay on the Parameters tab but no longer do anything."
+  ],
+  "noise": [
+    "This adds many triangles. Make it your last step."
+  ]
+}
